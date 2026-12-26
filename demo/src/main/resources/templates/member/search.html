@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>search</title>
+</head>
+<body>
+    <section class="split-layout">
+        <div class="split-left">
+            <div class="se-doc">
+                <header class="se-doc-header">
+                    <h2 class="se-doc-title">軟體工程概念介紹</h2>
+                    <p class="se-doc-subtitle">電話搜尋流程運用的軟體工程概念</p>
+                    <div class="reading-legend" aria-label="重點標示說明">
+                        <span class="legend-item">
+                            <mark class="key-highlight">核心重點</mark>
+                            <span>關鍵原則與安全防線</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="tech-tag">元件 / 規格</span>
+                            <span>類別、方法與技術介面</span>
+                        </span>
+                    </div>
+                </header>
+
+                <div class="se-cards">
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">01</span>
+                            <h3 class="se-card-title">認證路由守衛（AuthInterceptor）與三層依賴反轉（DIP）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                <span class="tech-tag">/member/search</span> 受 <span class="tech-tag">AuthInterceptor</span> <mark class="key-highlight">路由守衛保護</mark>，未登入點擊導覽列按鈕或直接輸入網址皆會彈出通知並導向 <span class="tech-tag">/member/login</span>。
+                            </li>
+                            <li>
+                                <span class="tech-tag">MemberService</span> 透過抽象介面 <span class="tech-tag">MemberRepository</span> 執行電話格式驗證與標準化查詢，<span class="tech-tag">MemberDAO</span> 以參數化 SQL <mark class="key-highlight">防範 SQL Injection</mark>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">02</span>
+                            <h3 class="se-card-title">輸入正規化（Canonicalization）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                不論輸入 <span class="tech-tag">0931-549-433</span> 或 <span class="tech-tag">0931549433</span>，皆於查詢前統一正規化為 <mark class="key-highlight">09XX-XXX-XXX</mark>，並搭配 DAO 忽略連字號比對，確保同號碼一定能查得一致結果。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">03</span>
+                            <h3 class="se-card-title">型別系統層級的資料最小化（MemberProfileDTO）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                <span class="tech-tag">MemberService.findByPhone()</span> 直接回傳<mark class="key-highlight">天生不含 password 欄位</mark>的不可變 <span class="tech-tag">MemberProfileDTO</span>，從<mark class="key-highlight">編譯時期即確保密碼絕不流入</mark> Controller 或 Thymeleaf 視圖層。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">04</span>
+                            <h3 class="se-card-title">CSRF 防護與 XSS 輸出跳脫</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                搜尋表單採 POST 並驗證 <span class="tech-tag">_csrf</span> 同步權杖；搜尋結果全面以 <span class="tech-tag">th:text</span> <mark class="key-highlight">自動跳脫 HTML 特殊字元防範 XSS</mark>。
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </div>
+
+        <div class="split-right">
+            <h3>搜尋</h3>
+
+            <form method="post" th:action="@{/member/search}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <table>
+                    <tr>
+                        <td>電話</td>
+                        <td>
+                            <input type="tel"
+                                   name="phone"
+                                   th:value="${phone}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td>
+                            <input type="submit" value="搜尋">
+                            <button type="button" onclick="location.href='/member/search'">清除</button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+
+            <p class="search-message"
+               th:if="${message != null and !#strings.isEmpty(message)}"
+               th:text="${message}"></p>
+
+            <div class="search-result" th:if="${foundMember != null}">
+                <h4>搜尋結果</h4>
+                <table class="result-table">
+                    <tbody>
+                        <tr>
+                            <th>會員編號</th>
+                            <td th:text="${foundMember.id}"></td>
+                        </tr>
+                        <tr>
+                            <th>帳號</th>
+                            <td th:text="${foundMember.account}"></td>
+                        </tr>
+                        <tr>
+                            <th>姓名</th>
+                            <td th:text="${foundMember.username}"></td>
+                        </tr>
+                        <tr>
+                            <th>電郵</th>
+                            <td th:text="${foundMember.email}"></td>
+                        </tr>
+                        <tr>
+                            <th>電話</th>
+                            <td th:text="${foundMember.phone}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script th:if="${message != null and !#strings.isEmpty(message)}" th:inline="javascript">
+            /*<![CDATA[*/
+            const message = /*[[${message}]]*/ "";
+            window.addEventListener("DOMContentLoaded", function () {
+                alert(message);
+            });
+            /*]]>*/
+        </script>
+    </section>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>register</title>
+</head>
+<body>
+    <section class="split-layout">
+        <div class="split-left">
+            <div class="se-doc">
+                <header class="se-doc-header">
+                    <h2 class="se-doc-title">軟體工程概念介紹</h2>
+                    <p class="se-doc-subtitle">註冊流程運用的軟體工程概念</p>
+                    <div class="reading-legend" aria-label="重點標示說明">
+                        <span class="legend-item">
+                            <mark class="key-highlight">核心重點</mark>
+                            <span>關鍵原則與安全防線</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="tech-tag">元件 / 規格</span>
+                            <span>類別、方法與技術介面</span>
+                        </span>
+                    </div>
+                </header>
+
+                <div class="se-cards">
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">01</span>
+                            <h3 class="se-card-title">三層式架構與依賴反轉原則（DIP）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                <strong class="item-lead">Controller 層：</strong>
+                                <span class="tech-tag">MemberController</span> 專責 HTTP 路由、<span class="tech-tag">RegisterRequest</span> 表單繫結與視圖回傳。
+                            </li>
+                            <li>
+                                <strong class="item-lead">Service 層：</strong>
+                                <span class="tech-tag">MemberService</span> 依賴抽象介面 <span class="tech-tag">MemberRepository</span> 與 <span class="tech-tag">PasswordEncoder</span>（<mark class="key-highlight">依賴反轉 DIP</mark>），集中執行正規化、驗證與唯一性檢查。
+                            </li>
+                            <li>
+                                <strong class="item-lead">DAO 層：</strong>
+                                <span class="tech-tag">MemberDAO</span> 實作 <span class="tech-tag">MemberRepository</span>（繼承 <span class="tech-tag">DAO&lt;Member, Integer&gt;</span>），專注執行 SQL 寫入。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">02</span>
+                            <h3 class="se-card-title">請求 DTO 隔離與 Mass Assignment 防護</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                以 <span class="tech-tag">RegisterRequest</span> 專責承接表單輸入，<mark class="key-highlight">刻意排除主鍵 id 欄位</mark>，與資料庫實體 <span class="tech-tag">Member</span> 明確分離職責。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">03</span>
+                            <h3 class="se-card-title">防禦性程式設計、提早返回與 BCrypt 密碼雜湊</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                寫入前先去除非密碼欄位前後空白並將手機號碼正規化為 <span class="tech-tag">09XX-XXX-XXX</span> 格式（密碼保留原樣並檢查 <mark class="key-highlight">72 位元組上限</mark>）。
+                            </li>
+                            <li>
+                                通過驗證後以 <span class="tech-tag">BCryptPasswordEncoder</span> 進行<mark class="key-highlight">單向加鹽雜湊</mark>，<mark class="key-highlight">資料庫永不存放明文密碼</mark>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">04</span>
+                            <h3 class="se-card-title">帳號、電郵、電話唯一性雙重防線（Double-Layer Protection）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                先以 <span class="tech-tag">MemberRepository</span> 預先查重回傳明確欄位提示，同時捕獲資料庫 <span class="tech-tag">UNIQUE</span> 約束／索引的 <span class="tech-tag">DuplicateKeyException</span>，建立<mark class="key-highlight">雙重防線</mark>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">05</span>
+                            <h3 class="se-card-title">參數化查詢、併發安全主鍵回收與 CSRF 防護</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                使用 <span class="tech-tag">JdbcTemplate</span> 參數化查詢<mark class="key-highlight">防範 SQL Injection</mark>，搭配 <span class="tech-tag">WITH (UPDLOCK, HOLDLOCK)</span> 與 <span class="tech-tag">OUTPUT INSERTED.id</span> <mark class="key-highlight">安全回收空號</mark>。
+                            </li>
+                            <li>
+                                POST 表單攜帶同步權杖 <span class="tech-tag">_csrf</span>，由 <span class="tech-tag">CsrfInterceptor</span> 進行<mark class="key-highlight">常數時間比對</mark>，驗證失敗統一交由 <span class="tech-tag">@ControllerAdvice</span> 回傳 <span class="tech-tag">403</span>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">06</span>
+                            <h3 class="se-card-title">表單 UX 與前端安全（XSS 防護）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                失敗時以 <span class="tech-tag">th:value</span> 保留非密碼欄位；成功時注入 <span class="tech-tag">new RegisterRequest()</span> 清空表單。
+                            </li>
+                            <li>
+                                <mark class="key-highlight">密碼欄位永不回填</mark>；回饋訊息透過 <span class="tech-tag">th:inline="javascript"</span> <mark class="key-highlight">安全轉義防範 XSS</mark>。
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </div>
+
+        <div class="split-right">
+            <h3>註冊</h3>
+
+            <form method="post" th:action="@{/member/register}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <table>
+                    <tr>
+                        <td>帳號</td>
+                        <td><input type="text" name="account" th:value="${registerRequest != null ? registerRequest.account : ''}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>密碼</td>
+                        <td><input type="password" name="password"></td>
+                    </tr>
+
+                    <tr>
+                        <td>姓名</td>
+                        <td><input type="text" name="username" th:value="${registerRequest != null ? registerRequest.username : ''}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>電郵</td>
+                        <td><input type="email" name="email" th:value="${registerRequest != null ? registerRequest.email : ''}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>電話</td>
+                        <td><input type="tel" name="phone" th:value="${registerRequest != null ? registerRequest.phone : ''}"></td>
+                    </tr>
+
+                    <tr>
+                        <td></td>
+                        <td>
+                            <input type="submit" value="註冊">
+                            <input type="reset" value="重置">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+
+        <script th:if="${message != null and !#strings.isEmpty(message)}" th:inline="javascript">
+            /*<![CDATA[*/
+            const message = /*[[${message}]]*/ "";
+            window.addEventListener("DOMContentLoaded", function () {
+                alert(message);
+            });
+            /*]]>*/
+        </script>
+    </section>
+</body>
+</html>

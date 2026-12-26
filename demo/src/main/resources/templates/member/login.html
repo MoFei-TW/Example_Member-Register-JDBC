@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>login</title>
+</head>
+<body>
+    <section class="split-layout">
+        <div class="split-left">
+            <div class="se-doc">
+                <header class="se-doc-header">
+                    <h2 class="se-doc-title">軟體工程概念介紹</h2>
+                    <p class="se-doc-subtitle">登入與驗證流程運用的軟體工程概念</p>
+                    <div class="reading-legend" aria-label="重點標示說明">
+                        <span class="legend-item">
+                            <mark class="key-highlight">核心重點</mark>
+                            <span>關鍵原則與安全防線</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="tech-tag">元件 / 規格</span>
+                            <span>類別、方法與技術介面</span>
+                        </span>
+                    </div>
+                </header>
+
+                <div class="se-cards">
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">01</span>
+                            <h3 class="se-card-title">依賴反轉（DIP）與 DTO 型別安全</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                登入表單以精簡的 <span class="tech-tag">LoginRequest</span> 繫結；驗證成功由 <span class="tech-tag">MemberService</span> 直接回傳不可變 <span class="tech-tag">MemberProfileDTO</span>（<mark class="key-highlight">天生不含密碼欄位</mark>）。
+                            </li>
+                            <li>
+                                查詢結果以 <span class="tech-tag">Optional&lt;MemberProfileDTO&gt;</span> 包裝，明確處理認證失敗分支，<mark class="key-highlight">避免 NullPointerException</mark>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">02</span>
+                            <h3 class="se-card-title">BCrypt 單向加鹽雜湊比對</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                帳號採 <span class="tech-tag">isBlank()</span> 檢查並 <span class="tech-tag">trim()</span> 正規化；密碼保留原始輸入並檢查 <mark class="key-highlight">72 位元組上限</mark>。
+                            </li>
+                            <li>
+                                依帳號查出雜湊密碼後，透過 <span class="tech-tag">BCryptPasswordEncoder.matches(raw, hashed)</span> 驗證，<mark class="key-highlight">天然區分大小寫並抗彩虹表攻擊</mark>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">03</span>
+                            <h3 class="se-card-title">Session Fixation 防護與 CSRF 權杖輪換</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                登入成功時先作廢既有 Session 再建立全新 Session 與 <span class="tech-tag">JSESSIONID</span>，同時呼叫 <span class="tech-tag">CsrfTokenManager.rotateToken()</span> <mark class="key-highlight">輪換權杖</mark>。
+                            </li>
+                            <li>
+                                Session 僅存入<mark class="key-highlight">不含密碼的 MemberProfileDTO</mark>，搭配 <span class="tech-tag">GlobalViewModelAdvice</span> 於導覽列顯示已登入會員姓名。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">04</span>
+                            <h3 class="se-card-title">Cookie 安全三大本柱與建構者模式（Builder Pattern）</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                以 <span class="tech-tag">ResponseCookie.from(...).build()</span> 搭配 UTF-8 URL 編碼建立 <span class="tech-tag">LOGIN_MEMBER</span>，啟用 <mark class="key-highlight">HttpOnly、Secure、SameSite=Lax</mark>。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card se-card-security">
+                        <div class="se-card-header">
+                            <span class="se-badge">05</span>
+                            <h3 class="se-card-title">嚴格 POST 登出、CSRF 防護與路由守衛</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                <span class="tech-tag">/member/logout</span> 收斂為<mark class="key-highlight">僅接受 POST（GET 請求回傳 405）</mark>並強制驗證 CSRF 權杖，防範跨站強制登出。
+                            </li>
+                            <li>
+                                <span class="tech-tag">/member/search</span> 及會員管理路由由 <span class="tech-tag">AuthInterceptor</span> <mark class="key-highlight">攔截未登入存取</mark>並導回本頁彈出通知提示登入。
+                            </li>
+                        </ul>
+                    </article>
+
+                    <article class="se-card">
+                        <div class="se-card-header">
+                            <span class="se-badge">06</span>
+                            <h3 class="se-card-title">前端安全回填與輸出跳脫</h3>
+                        </div>
+                        <ul class="se-list">
+                            <li>
+                                僅回填帳號欄位、<mark class="key-highlight">密碼永不回填</mark>；提示訊息以 <span class="tech-tag">th:inline="javascript"</span> <mark class="key-highlight">安全轉義</mark>於 <span class="tech-tag">DOMContentLoaded</span> 後顯示。
+                            </li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </div>
+
+        <div class="split-right">
+            <h3>登入</h3>
+
+            <form method="post" th:action="@{/member/login}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <table>
+                    <tr>
+                        <td>帳號</td>
+                        <td><input type="text" name="account" th:value="${loginRequest != null ? loginRequest.account : ''}"></td>
+                    </tr>
+
+                    <tr>
+                        <td>密碼</td>
+                        <td><input type="password" name="password"></td>
+                    </tr>
+
+                    <tr>
+                        <td></td>
+                        <td>
+                            <input type="submit" value="登入">
+                            <input type="reset" value="重置">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+
+        <script th:if="${message != null and !#strings.isEmpty(message)}" th:inline="javascript">
+            /*<![CDATA[*/
+            const message = /*[[${message}]]*/ "";
+            window.addEventListener("DOMContentLoaded", function () {
+                alert(message);
+            });
+            /*]]>*/
+        </script>
+    </section>
+</body>
+</html>

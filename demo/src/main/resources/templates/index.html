@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>index</title>
+</head>
+<body>
+    <section class="home-container">
+        <div class="home-top-bar">
+            <div class="member-count-banner" aria-live="polite">
+                <span class="member-count-label">目前註冊會員人數：</span>
+                <strong id="member-count"
+                        class="member-count-value"
+                        th:text="${memberCount}"
+                        th:data-count-url="@{/member/count}">0</strong>
+                <span class="member-count-unit">人</span>
+                <span id="member-count-updated" class="member-count-updated"></span>
+            </div>
+        </div>
+
+        <header class="home-header">
+            <h1 class="home-title">專案核心重點</h1>
+            <p class="home-subtitle">
+                軟體工程概念總覽：依系統分層、依賴注入、設計模式、資料庫防禦、資訊安全與測試品質六大面向整理，方便快速掌握架構脈絡。
+            </p>
+
+            <nav class="home-toc" aria-label="專案核心重點快速導覽">
+                <a class="toc-chip" href="#se-section-1"><span class="toc-num">01</span>分層架構與 DIP</a>
+                <a class="toc-chip" href="#se-section-2"><span class="toc-num">02</span>IoC / DI 與組態</a>
+                <a class="toc-chip" href="#se-section-3"><span class="toc-num">03</span>設計模式與 OOP</a>
+                <a class="toc-chip" href="#se-section-4"><span class="toc-num">04</span>資料庫與防禦程式</a>
+                <a class="toc-chip" href="#se-section-5"><span class="toc-num">05</span>驗證與 Web 安全</a>
+                <a class="toc-chip" href="#se-section-6"><span class="toc-num">06</span>例外處理與測試</a>
+            </nav>
+
+            <div class="reading-legend" aria-label="重點標示說明">
+                <span class="legend-item">
+                    <mark class="key-highlight">核心重點</mark>
+                    <span class="legend-desc">關鍵架構原則與安全防線</span>
+                </span>
+                <span class="legend-item">
+                    <span class="tech-tag">元件 / 規格</span>
+                    <span class="legend-desc">程式類別、註解與技術介面</span>
+                </span>
+            </div>
+        </header>
+
+        <div class="se-sections">
+            <article id="se-section-1" class="se-card">
+                <div class="se-card-header">
+                    <span class="se-badge">01</span>
+                    <div>
+                        <h2 class="se-card-title">分層架構、關注點分離（SoC）與依賴反轉（DIP）</h2>
+                        <p class="se-card-en">Layered Architecture, Separation of Concerns &amp; Dependency Inversion</p>
+                    </div>
+                </div>
+                <ul class="se-list">
+                    <li>
+                        <strong class="item-lead">Controller 層：</strong>
+                        <span class="tech-tag">IndexController</span>、<span class="tech-tag">MemberController</span> 負責接收 HTTP 請求、繫結請求 DTO、管理 Session 與安全 Cookie；靜態說明文案歸屬於各對應視圖模板。
+                    </li>
+                    <li>
+                        <strong class="item-lead">Service 層：</strong>
+                        <span class="tech-tag">MemberService</span> 透過抽象介面 <span class="tech-tag">MemberRepository</span>（<mark class="key-highlight">依賴反轉 DIP</mark>）與 <span class="tech-tag">PasswordEncoder</span>，集中管理商業規則、正規化、唯一性查重與密碼驗證。
+                    </li>
+                    <li>
+                        <strong class="item-lead">Repository / DAO 層：</strong>
+                        <span class="tech-tag">DAO&lt;T, ID&gt;</span>、<span class="tech-tag">MemberRepository</span>、<span class="tech-tag">MemberDAO</span> 以泛型與模組抽象介面，<mark class="key-highlight">隔離 SQL 實作與 RowMapper 對應</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">DTO 與 Entity 職責拆分：</strong>
+                        <span class="tech-tag">RegisterRequest</span>／<span class="tech-tag">LoginRequest</span> 承接表單、<span class="tech-tag">Member</span> 專責資料表映射、不可變 <span class="tech-tag">MemberProfileDTO</span>（<mark class="key-highlight">天生不含密碼</mark>）負責 Session 與查詢呈現。
+                    </li>
+                    <li>
+                        <strong class="item-lead">Infrastructure 層：</strong>
+                        <span class="tech-tag">JdbcConfig</span>、<span class="tech-tag">SecurityConfig</span> 分離資料庫基礎設施與安全設定（<span class="tech-tag">BCryptPasswordEncoder</span>、攔截器掛載）。
+                    </li>
+                </ul>
+            </article>
+
+            <article id="se-section-2" class="se-card">
+                <div class="se-card-header">
+                    <span class="se-badge">02</span>
+                    <div>
+                        <h2 class="se-card-title">控制反轉與依賴注入（IoC / DI）與外部化組態</h2>
+                        <p class="se-card-en">Inversion of Control, Dependency Injection &amp; Externalized Configuration</p>
+                    </div>
+                </div>
+                <ul class="se-list">
+                    <li>
+                        <strong class="item-lead">自動組態與元件掃描：</strong>
+                        <span class="tech-tag">@SpringBootApplication</span> 整合自動組態與元件掃描（<span class="tech-tag">@Controller</span>、<span class="tech-tag">@Service</span>、<span class="tech-tag">@Repository</span>、<span class="tech-tag">@Configuration</span>、<span class="tech-tag">@ControllerAdvice</span>）。
+                    </li>
+                    <li>
+                        <strong class="item-lead">建構子注入與不可變依賴：</strong>
+                        全面採用<mark class="key-highlight">建構子注入（Constructor Injection）搭配 final 欄位</mark>，確保依賴不可變且易於單元測試替身抽換。
+                    </li>
+                    <li>
+                        <strong class="item-lead">外部化組態管理：</strong>
+                        透過 <span class="tech-tag">application.properties</span> 與 <span class="tech-tag">@Value</span> 外部化資料庫連線及 Session Cookie 安全設定，<mark class="key-highlight">避免硬編碼</mark>。
+                    </li>
+                </ul>
+            </article>
+
+            <article id="se-section-3" class="se-card">
+                <div class="se-card-header">
+                    <span class="se-badge">03</span>
+                    <div>
+                        <h2 class="se-card-title">設計模式與物件導向設計（Design Patterns &amp; OOP）</h2>
+                        <p class="se-card-en">Design Patterns, Bean Scopes &amp; Object-Oriented Principles</p>
+                    </div>
+                </div>
+                <ul class="se-list">
+                    <li>
+                        <strong class="item-lead">單例模式 vs 原型模式：</strong>
+                        <span class="tech-tag">DataSource</span> 宣告 <span class="tech-tag">@Scope("singleton")</span> 共用連線資源；<span class="tech-tag">JdbcTemplate</span> 宣告 <span class="tech-tag">@Scope("prototype")</span> <mark class="key-highlight">對照生命週期差異</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">建構者模式（Builder Pattern）：</strong>
+                        使用 <span class="tech-tag">DataSourceBuilder</span> 與 <span class="tech-tag">ResponseCookie.from(...).build()</span> 鏈式組裝物件，提升可讀性與不可變性。
+                    </li>
+                    <li>
+                        <strong class="item-lead">泛型介面契約與空值防護：</strong>
+                        <span class="tech-tag">DAO&lt;T, ID&gt;</span> → <span class="tech-tag">MemberRepository</span> → <span class="tech-tag">MemberDAO</span>，並以 <span class="tech-tag">Optional&lt;MemberProfileDTO&gt;</span> <mark class="key-highlight">降低 NullPointerException 風險</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">無狀態重用（Stateless Reuse）：</strong>
+                        預先建立 <span class="tech-tag">static final</span> <span class="tech-tag">RowMapper</span>（Lambda）與 Regex <span class="tech-tag">Pattern</span>，<mark class="key-highlight">兼顧效能與執行緒安全</mark>。
+                    </li>
+                </ul>
+            </article>
+
+            <article id="se-section-4" class="se-card">
+                <div class="se-card-header">
+                    <span class="se-badge">04</span>
+                    <div>
+                        <h2 class="se-card-title">資料庫存取與防禦性程式設計（Data Access &amp; Defensive Coding）</h2>
+                        <p class="se-card-en">Parameterized Queries, Concurrency Safety &amp; Double-Layer Validation</p>
+                    </div>
+                </div>
+                <ul class="se-list">
+                    <li>
+                        <strong class="item-lead">參數化查詢防注入：</strong>
+                        全面使用 <span class="tech-tag">JdbcTemplate</span> 參數化查詢（<span class="tech-tag">?</span> 佔位符），<mark class="key-highlight">有效防範 SQL Injection 注入攻擊</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">冪等建表與約束升級：</strong>
+                        啟動時依 <span class="tech-tag">spring.sql.init.mode=always</span> 執行 <span class="tech-tag">schema.sql</span>，以 <span class="tech-tag">IF OBJECT_ID(...) IS NULL</span> 達成<mark class="key-highlight">冪等建表與約束升級</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">併發安全 ID 空號回收：</strong>
+                        新增會員支援最小未使用正整數 ID 空號回收，搭配 <span class="tech-tag">WITH (UPDLOCK, HOLDLOCK)</span> <mark class="key-highlight">併發鎖定</mark>與 <span class="tech-tag">OUTPUT INSERTED.id</span> 回傳主鍵。
+                    </li>
+                    <li>
+                        <strong class="item-lead">提早返回與唯一性雙重防線：</strong>
+                        驗證流程採 <mark class="key-highlight">Early Return（提早返回）</mark>，並以 Service 預先查重＋資料庫 <span class="tech-tag">UNIQUE</span> 約束（捕獲 <span class="tech-tag">DuplicateKeyException</span>）建立<mark class="key-highlight">雙重防線</mark>。
+                    </li>
+                </ul>
+            </article>
+
+            <article id="se-section-5" class="se-card se-card-security">
+                <div class="se-card-header">
+                    <span class="se-badge">05</span>
+                    <div>
+                        <h2 class="se-card-title">身分驗證、密碼雜湊與 Web 安全（Authentication &amp; Security）</h2>
+                        <p class="se-card-en">BCrypt Hashing, Session Hardening, Cookie Security &amp; CSRF Protection</p>
+                    </div>
+                </div>
+                <ul class="se-list">
+                    <li>
+                        <strong class="item-lead">BCrypt 密碼雜湊與自動升級：</strong>
+                        導入 <span class="tech-tag">BCryptPasswordEncoder</span> <mark class="key-highlight">單向加鹽雜湊</mark>儲存密碼，註冊與更新皆雜湊寫入、登入透過 <span class="tech-tag">matches(raw, hashed)</span> 驗證（並支援舊明文帳號登入自動升級）。
+                    </li>
+                    <li>
+                        <strong class="item-lead">Session 與權杖輪換：</strong>
+                        登入時先作廢舊 <span class="tech-tag">HttpSession</span> 再建立新 Session 並輪換 CSRF 權杖，<mark class="key-highlight">防範 Session Fixation 與權杖固定攻擊</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">型別層級密碼隔離：</strong>
+                        以不可變 <span class="tech-tag">MemberProfileDTO</span> 取代手動複製，從型別系統層面確保<mark class="key-highlight">密碼絕不進入 Session 或視圖</mark>；表單密碼欄位亦永不回填。
+                    </li>
+                    <li>
+                        <strong class="item-lead">Cookie 安全三大本柱：</strong>
+                        <mark class="key-highlight">HttpOnly（防 XSS 竊取）、Secure（防明文攔截）、SameSite=Lax（防 CSRF 攻擊）</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">嚴格 POST 登出與路由守衛：</strong>
+                        登出嚴格收斂為 <span class="tech-tag">POST /member/logout</span> 並受 <span class="tech-tag">CsrfInterceptor</span>（<mark class="key-highlight">Synchronizer Token Pattern</mark>）保護；<span class="tech-tag">AuthInterceptor</span> 守衛 <span class="tech-tag">/member/search</span> 與會員管理路由，未登入時彈出通知並轉跳至登入頁。
+                    </li>
+                </ul>
+            </article>
+
+            <article id="se-section-6" class="se-card">
+                <div class="se-card-header">
+                    <span class="se-badge">06</span>
+                    <div>
+                        <h2 class="se-card-title">全域例外處理、前端模板組裝與自動化測試（Error Handling / SSR / Testing）</h2>
+                        <p class="se-card-en">Global Exception Handling, Thymeleaf SSR Security &amp; Automated Testing</p>
+                    </div>
+                </div>
+                <ul class="se-list">
+                    <li>
+                        <strong class="item-lead">全域例外與共用視圖注入：</strong>
+                        透過 <span class="tech-tag">@ControllerAdvice</span>（<span class="tech-tag">GlobalExceptionHandler</span>、<span class="tech-tag">GlobalViewModelAdvice</span>）統一處理 <span class="tech-tag">403/405/500/503</span> 例外並<mark class="key-highlight">隱藏內部堆疊</mark>，同時將登入狀態與 CSRF 權杖注入共用導覽列。
+                    </li>
+                    <li>
+                        <strong class="item-lead">共用版面與 XSS 輸出跳脫：</strong>
+                        Thymeleaf 共用版面片段（<span class="tech-tag">fragments/layout.html</span>）常駐顯示首頁／註冊／登入／搜尋／POST 登出按鈕，並於已登入時動態顯示會員姓名，所有動態輸出以 <span class="tech-tag">th:text</span> 與 <span class="tech-tag">th:inline="javascript"</span> <mark class="key-highlight">跳脫防範 XSS</mark>。
+                    </li>
+                    <li>
+                        <strong class="item-lead">單元測試與整合測試：</strong>
+                        建立 <mark class="key-highlight">JUnit 5 單元測試</mark>（<span class="tech-tag">MemberServiceTest</span>）與 <mark class="key-highlight">MockMvc 整合測試</mark>（<span class="tech-tag">MemberControllerTest</span>、<span class="tech-tag">IndexControllerTest</span>），驗證業務邏輯、安全防護與快取標頭。
+                    </li>
+                </ul>
+            </article>
+        </div>
+
+        <script>
+            (function () {
+                const countElement = document.getElementById("member-count");
+                const updatedElement = document.getElementById("member-count-updated");
+                if (!countElement) {
+                    return;
+                }
+
+                const countApiUrl = countElement.dataset.countUrl || "/member/count";
+                const POLL_INTERVAL_MS = 3000;
+                let isFetching = false;
+
+                const pad = (value) => String(value).padStart(2, "0");
+                function formatTime(date) {
+                    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+                }
+
+                async function refreshMemberCount() {
+                    if (isFetching || document.hidden) {
+                        return;
+                    }
+                    isFetching = true;
+                    try {
+                        const response = await fetch(countApiUrl, {
+                            method: "GET",
+                            cache: "no-store",
+                            headers: { "Accept": "application/json" }
+                        });
+                        if (!response.ok) {
+                            return;
+                        }
+                        const data = await response.json();
+                        if (typeof data.count === "number") {
+                            countElement.textContent = String(data.count);
+                            if (updatedElement) {
+                                updatedElement.textContent = `（最後更新：${formatTime(new Date())}）`;
+                            }
+                        }
+                    } catch (error) {
+                    } finally {
+                        isFetching = false;
+                    }
+                }
+
+                if (updatedElement) {
+                    updatedElement.textContent = `（最後更新：${formatTime(new Date())}）`;
+                }
+                setInterval(refreshMemberCount, POLL_INTERVAL_MS);
+
+                document.addEventListener("visibilitychange", function () {
+                    if (!document.hidden) {
+                        refreshMemberCount();
+                    }
+                });
+            })();
+        </script>
+    </section>
+</body>
+</html>

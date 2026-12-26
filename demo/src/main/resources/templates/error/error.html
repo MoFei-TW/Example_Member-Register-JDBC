@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'錯誤 ' + ${statusCode}">錯誤</title>
+</head>
+<body>
+    <section class="error-panel">
+        <h2 th:text="${errorTitle}">系統錯誤</h2>
+        <p class="error-code" th:text="'HTTP 狀態碼：' + ${statusCode}">HTTP 狀態碼：500</p>
+        <p class="error-message" th:text="${errorMessage}">系統發生未預期的錯誤，請稍後再試。</p>
+        <div class="error-actions">
+            <button type="button" onclick="location.href='/'">返回首頁</button>
+            <button type="button" onclick="history.back()">回上一頁</button>
+        </div>
+    </section>
+</body>
+</html>
