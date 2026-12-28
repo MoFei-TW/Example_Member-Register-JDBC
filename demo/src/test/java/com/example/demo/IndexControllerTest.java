@@ -26,6 +26,8 @@ import com.example.demo.member.controller.MemberController;
 import com.example.demo.member.dto.MemberProfileDTO;
 import com.example.demo.member.service.MemberService;
 
+import index.IndexController;
+
 @WebMvcTest(IndexController.class)
 @Import({ SecurityConfig.class, GlobalViewModelAdvice.class, GlobalExceptionHandler.class })
 class IndexControllerTest {
