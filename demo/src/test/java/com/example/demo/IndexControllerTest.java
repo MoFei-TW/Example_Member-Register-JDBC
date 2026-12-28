@@ -44,7 +44,7 @@ class IndexControllerTest {
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("index"))
+                .andExpect(view().name("index/index"))
                 .andExpect(model().attribute("memberCount", 12L))
                 .andExpect(content().string(containsString(">12<")))
                 .andExpect(content().string(containsString("/member/register")))
@@ -66,7 +66,7 @@ class IndexControllerTest {
 
         mockMvc.perform(get("/").session(session))
                 .andExpect(status().isOk())
-                .andExpect(view().name("index"))
+                .andExpect(view().name("index/index"))
                 .andExpect(content().string(containsString("已登入：王小明")))
                 .andExpect(content().string(containsString("/member/search")))
                 .andExpect(content().string(containsString("action=\"/member/logout\"")))

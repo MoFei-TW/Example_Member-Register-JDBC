@@ -19,6 +19,6 @@ public class IndexController {
     @RequestMapping(path = "/", method = RequestMethod.GET)
     public String index(Model model) {
         model.addAttribute("memberCount", memberService.count());
-        return "index";
+        return "index/index";
     }
 }
