@@ -15,7 +15,7 @@
             <button type="button" onclick="location.href='/member/login'">登入</button>
             <button type="button"
                     th:if="${loginMember != null}"
-                    onclick="location.href='/member/search'">搜尋</button>
+                    onclick="location.href='/member/search'">查詢</button>
             <button type="button"
                     th:if="${loginMember == null}"
                     onclick="alert('請先登入後再使用會員搜尋功能'); location.href='/member/login';">搜尋</button>

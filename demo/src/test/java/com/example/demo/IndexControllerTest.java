@@ -21,12 +21,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.example.demo.common.web.CsrfTokenManager;
 import com.example.demo.common.web.GlobalExceptionHandler;
 import com.example.demo.common.web.GlobalViewModelAdvice;
+import com.example.demo.index.IndexController;
 import com.example.demo.infrastructure.SecurityConfig;
 import com.example.demo.member.controller.MemberController;
 import com.example.demo.member.dto.MemberProfileDTO;
 import com.example.demo.member.service.MemberService;
-
-import index.IndexController;
 
 @WebMvcTest(IndexController.class)
 @Import({ SecurityConfig.class, GlobalViewModelAdvice.class, GlobalExceptionHandler.class })

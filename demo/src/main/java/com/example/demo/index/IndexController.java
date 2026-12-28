@@ -1,4 +1,4 @@
-package index;
+package com.example.demo.index;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
