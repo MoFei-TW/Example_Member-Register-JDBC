@@ -14,6 +14,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.demo.common.exception.InvalidCsrfTokenException;
 import com.example.demo.member.controller.MemberController;
@@ -47,6 +48,21 @@ public class GlobalExceptionHandler {
                 HttpStatus.METHOD_NOT_ALLOWED,
                 "不支援的請求方式（405 Method Not Allowed）",
                 "此路徑不接受 " + ex.getMethod() + " 請求，請改由頁面操作送出（支援方法：" + supported + "）。"
+        );
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public Object handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        if ("/favicon.ico".equals(uri)) {
+            return ResponseEntity.noContent().build();
+        }
+        log.warn("找不到靜態資源或路徑 [{} {}]: {}", request.getMethod(), uri, ex.getMessage());
+        return buildErrorResponse(
+                request,
+                HttpStatus.NOT_FOUND,
+                "找不到頁面或資源（404 Not Found）",
+                "您存取的路徑不存在，請確認網址或返回首頁。"
         );
     }
 

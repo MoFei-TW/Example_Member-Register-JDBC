@@ -72,4 +72,20 @@ class IndexControllerTest {
                 .andExpect(content().string(containsString("action=\"/member/logout\"")))
                 .andExpect(content().string(containsString("name=\"_csrf\"")));
     }
+
+    @Test
+    @DisplayName("GET /favicon.ico：回傳 204 No Content，避免產生未預期 500 例外")
+    void favicon_returnsNoContent() throws Exception {
+        mockMvc.perform(get("/favicon.ico"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("GET 不存在路徑：回傳 404 錯誤頁面")
+    void missingResource_returnsNotFoundErrorView() throws Exception {
+        mockMvc.perform(get("/non-existent-page"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/error"))
+                .andExpect(model().attribute("statusCode", 404));
+    }
 }
