@@ -51,8 +51,8 @@ flowchart TD
 
 ```properties
 spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=example;encrypt=true;trustServerCertificate=true;
-spring.datasource.username=sa
-spring.datasource.password=0000000
+spring.datasource.username=
+spring.datasource.password=
 spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
 spring.sql.init.mode=always
 ```
